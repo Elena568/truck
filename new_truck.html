@@ -17,7 +17,7 @@
 	<body>
 
 		<form id="form" action="/handler-form" method="post" enctype="multipart/form-data" target="result">
-		<p> 
+		<p hidden> 
 			<label>id
 			<input type="text" name="name_id" id="name_id">
 		</p>
@@ -35,14 +35,14 @@
 		</p>
 		<p> 
 			<label>Комментарий
-			<input type="text" name="comment_name" id="comment_name">
+			<input type="text" name="comment_name" id="comment_name" class="text-input">
 		</p>
 		
 		<div class="truck" id="truck" >	
 			<div class="truck_container" id="truck_container">
 		<p>
 			<label>Грузоподъемность машины т.
-			<input type="text" name="bearing_capacity" id="bearing_capacity">
+			<input type="text" name="bearing_capacity" id="bearing_capacity" class="number-input" data-min="1" data-max="20">
 		</p>
 		 <p> 
 			<label>Тип кузова
@@ -72,17 +72,17 @@
 		</p>
 		<p>
 			<label for="">Габариты
-				<input type="text" name="length_truck" id="length_truck">
-				<input type="text" name="width_truck" id="width_truck">
-				<input type="text" name="height_truck" id="height_truck">
+				<input type="text" name="length_truck" id="length_truck" class="number-input" data-min="1" data-max="20">
+				<input type="text" name="width_truck" id="width_truck"class="number-input" data-min="1" data-max="3">
+				<input type="text" name="height_truck" id="height_truck"class="number-input" data-min="1" data-max="4">
 		</p>	 
 		<p> 
 			<labe>Геолокация машины
-			<input name="location" id="location">
+			<input name="location" id="location" class="text-input">
 		</p>
 		<p> 
 			<label>Стоимость
-			<input name="price" id="price">
+			<input name="price" id="price" class="number-input" data-min="1" data-max="2000000">
 
 			<select name="type_price" id="type_price">
 				<option hint="tp" value=""></option>
@@ -92,7 +92,7 @@
 		</p>
 		<p> 
 			<label>Комментарий
-			<input name="comment_truck" id="comment_truck">
+			<input name="comment_truck" id="comment_truck" class="text-input">
 		</p>
 		<p>
 			<div id="route" hint="route" name="route">
@@ -153,7 +153,7 @@
         }
     }
 }
-
+console.log(values);
 		
 			// fetch("http://localhost:3000",{
 			// 	method: 'POST',
@@ -183,10 +183,26 @@
 			form.reset();//очистка формы 
 
 		}
+
+		//let contactName = "ООО Гром" + (Math.floor(Math.random() * 1000) + 1);
+		document.getElementById('contact_name').value = "ООО Гром" + (Math.floor(Math.random() * 1000) + 1);
+        document.getElementById('contact_phone').value = "+79" + String.fromCharCode(...Array(9).fill(null).map(() => Math.floor(Math.random() * 10) + 48));
+        document.getElementById('email').value = [...Array(7)].map(_ => String.fromCharCode(97 + Math.floor(Math.random() * 26))).join('') + "@mail.ru";
+        //let comment_name = [...Array(15)].map(() => Math.random() > 0.8 ? ' ' : String.fromCharCode(97 + Math.floor(Math.random() * 26))).join('');
+		document.querySelectorAll('.text-input').forEach(input => input.value = [...Array(15)].map(() => Math.random() > 0.8 ? ' ' : String.fromCharCode(97 + Math.floor(Math.random() * 26))).join(''));
+        //document.getElementById('bearing_capacity').value = Math.floor(Math.random() * 9) + 1;
+		document.querySelectorAll('.number-input').forEach(i => i.value = Math.floor(Math.random() * ((Number(i.dataset.max) || 9) - (Number(i.dataset.min) || 1) + 1)) + (Number(i.dataset.min) || 1));	
+		
+		
+        let isSelect = document.querySelectorAll('select').forEach(sel => sel.selectedIndex = Math.floor(Math.random() * (sel.options.length - 1)) + 1);
+        //let isChecked = document.querySelectorAll('input[type="checkbox"]').forEach(chk => chk.checked = Math.random() >= 0.5);
+        let isChecked = Array.from(document.querySelectorAll('input[type="checkbox"]')).map(chk => chk.checked = Math.random() >= 0.5).filter(Boolean)[0] ?? (document.querySelectorAll('input[type="checkbox"]')[0].checked = true);
+		
+        
 		
 
 		document.getElementById('save_truck').addEventListener('click', retriveFormValue)
-		
+	
 		
 	
 	</script>

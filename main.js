@@ -37,7 +37,7 @@ const server = http.createServer(async (req, res) => {
         });
 
         req.on('end', async () => {
-            const parsedBody = querystring.parse(body);
+            const parsedBody = JSON.parse(body);
             console.log(parsedBody); // Вывод принятых данных в консоль
 
             // Разделяем данные на две группы: компания и автомобиль
@@ -79,6 +79,7 @@ const server = http.createServer(async (req, res) => {
                     email_company,
                     comment_company 	
                 ) VALUES (?,?,?,?)`;
+                console.log("companyValues" + companyValues);
 
             const truckInsertQuery = `
                 INSERT INTO truck (
@@ -101,7 +102,7 @@ const server = http.createServer(async (req, res) => {
                     type_truck
                     
                 ) VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)`;
-
+                console.log("truckValues" + truckValues);
             try {
                 // Вставляем данные в обе таблицы
                 await connection.execute(companyInsertQuery, companyValues);
