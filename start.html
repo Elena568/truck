@@ -4,6 +4,8 @@
     <meta charset="UTF-8">
     <meta http-equiv="X-UA-Compatible" content="IE=edge">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <!-- <link rel="stylesheet" href="company_popup.css"> -->
+    <link rel="stylesheet" type="text/css" href="/style.css">
     <title>Document</title>
 </head>
 <body>
@@ -13,64 +15,63 @@
     </fieldset>
 
     <p><a href="http://localhost:3000/newtruck" class="open_truck" id="open_truck">Добавить машину</a></p>
-
-    <label>Тип кузова
-        <select name="type_truck" id="type_truck" >
-            <option hint="tc" value="0"></option>
-            <option hint="tc" value="1">борт</option>
-            <option hint="tc" value="2">фургон</option>
-            <option hint="tc" value="3">тент</option>
-            <option hint="tc" value="4">шаланда</option>
-            <option hint="tc" value="5">борт</option>
-            <option hint="tc" value="6">манипулятор</option>
-            <option hint="tc" value="7">кран</option>
-            <option hint="tc" value="8">трал</option>
-            <option hint="tc" value="9">катюша</option>
-            <option hint="tc" value="10">реф</option>
-            <option hint="tc" value="11">изотерм</option>
-            <option hint="tc" value="12">контейнеровоз</option>
-            <option hint="tc" value="13">площадка без бортов</option>
-        </select>
-        <td>
-            <label for="">Сзади</label><input type="checkbox" name="rear_load" value="rear_load">
-            <label for="">Сбоку</label><input type="checkbox" name="side_load" value="side_load">
-            <label for="">Сверху</label><input type="checkbox" name="top_load" value="top_load">
-        </td> 
-
-        <p>
-			<div id="route" hint="route" name="route">
-				<label for="">город</label><input type="checkbox" name="route1" value="1">
-				<label for="">межгород</label><input type="checkbox" name="route2" value="2">
-				<label for="">облость</label><input type="checkbox" name="route3" value="3">
-			</div>
-		</p>
-		<p>
-			<div id="h" hint="h">
-				<label for="">дорого</label><input type="checkbox" name="expensive_price" value="expensive_price">
-				<label for="">средняя цена</label><input type="checkbox" name="average_price" value="average_price">
-				<label for="">низкая цена</label><input type="checkbox" name="cheap_price" value="cheap_price">
-			</div>
-		</p>  
-        <label>Комментарий
-			<input type="text" name="comment_name" id="comment_name" class="text"> 
+    <div id="data-container"></div>
     
     <script>
-        let contactName = "ООО Гром" + (Math.floor(Math.random() * 1000) + 1);
-        let contact_phone = "+79" + String.fromCharCode(...Array(9).fill(null).map(() => Math.floor(Math.random() * 10) + 48));
-        let email = [...Array(7)].map(_ => String.fromCharCode(97 + Math.floor(Math.random() * 26))).join('') + "@mail.ru";
-        //let comment_name = [...Array(15)].map(() => Math.random() > 0.8 ? ' ' : String.fromCharCode(97 + Math.floor(Math.random() * 26))).join('');
-        document.addEventListener("DOMContentLoaded", _ => document.querySelectorAll('.text').forEach(el => el.textContent = [...Array(15)].map(() => Math.random() > 0.8 ? ' ' : String.fromCharCode(97 + Math.floor(Math.random() * 26))).join('')));
-        let bearingCapacity = Math.floor(Math.random() * 20) + 1;
-        let isSelect = document.querySelectorAll('select').forEach(sel => sel.selectedIndex = Math.floor(Math.random() * (sel.options.length - 1)) + 1);
-        //let isChecked = document.querySelectorAll('input[type="checkbox"]').forEach(chk => chk.checked = Math.random() >= 0.5);
-        let isChecked = Array.from(document.querySelectorAll('input[type="checkbox"]')).map(chk => chk.checked = Math.random() >= 0.5).filter(Boolean)[0] ?? (document.querySelectorAll('input[type="checkbox"]')[0].checked = true);
+          
+          document.addEventListener('DOMContentLoaded', async () => {
+    const response = await fetch('/get-data');
+    const data = await response.json();
 
+    const container = document.getElementById('data-container');
+
+    for (let item of data) {
+        const div = document.createElement('div');
+        div.classList.add('company-card');
+        div.dataset.companyId = item.id_company; // Передаем правильный id
+        div.innerHTML = `
+            <p><strong>id:</strong> ${item.id_company}<br/>
+               <strong>Компания:</strong> ${item.name_company}<br/>
+               <strong>Телефон:</strong> ${item.phone_company}<br/>
+               <strong>Комментарий:</strong> ${item.comment_company}</p>
+        `;
+        div.addEventListener('click', showCompanyDetails); // Назначаем обработчик
+        container.appendChild(div);
+    }
+});
+
+function showCompanyDetails(event) {
+    event.preventDefault();
+    const companyId = this.dataset.companyId;
+
+    if (!companyId) {
+        alert('Некорректный ID компании');
+        return;
+    }
+
+    fetch(`/company?id=${companyId}`).then(response => response.json()).then(data => {
+        const modalDiv = document.createElement('div');
+        modalDiv.classList.add('modal');
+        modalDiv.innerHTML = `
+            <div class="modal-content">
+                <span class="close-modal">×</span>
+                <h2>Детали компании</h2>
+                <p><strong>ID Компании:</strong> ${data.id_company}</p>
+                <p><strong>Название компании:</strong> ${data.name_company}</p>
+                <p><strong>Телефон:</strong> ${data.phone_company}</p>
+                <p><strong>Комментарий:</strong> ${data.comment_company}</p>
+            </div>
+        `;
         
-    
-        
+        modalDiv.querySelector('.close-modal').addEventListener('click', () => {
+            document.body.removeChild(modalDiv);
+        });
+
+        document.body.appendChild(modalDiv);
+    }).catch(error => alert('Ошибка получения данных'));
+}
 
 
-        console.log(isChecked); 
     </script>
 </body>
 </html>

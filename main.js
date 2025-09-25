@@ -7,6 +7,7 @@ const mysql = require('mysql2/promise'); // Import mysql2 library
 
 const PORT = 3000;
 
+
 const config = {
     host: 'localhost', 
     user: 'root', 
@@ -118,7 +119,27 @@ const server = http.createServer(async (req, res) => {
                 res.end('Ошибка сохранения данных.');
             }
         });
-    } else {
+    }else if (req.method === 'GET' && req.url.startsWith('/company')) {
+            const params = querystring.parse(url.parse(req.url).query);
+            const companyId = Number(params.id);
+        
+    if (!isNaN(companyId)) {
+        const connection = await connectToDatabase();
+        const sql = 'SELECT * FROM company WHERE id_company=?';
+        const [rows] = await connection.execute(sql, [companyId]);
+        
+        if (rows.length > 0) {
+            res.writeHead(200, {'Content-Type': 'application/json'});
+            res.end(JSON.stringify(rows[0]));
+            } else {
+                    res.writeHead(404, {'Content-Type': 'text/plain'});
+                    res.end('Компания не найдена');
+                }
+            } else {
+                res.writeHead(400, {'Content-Type': 'text/plain'});
+                res.end('Некорректный ID компании');
+            }        
+    }else {
         res.setHeader('Content-Type', 'text/html');
 
         const createPath = (page) =>
@@ -127,16 +148,28 @@ const server = http.createServer(async (req, res) => {
         let basePath = '';
 
         switch (req.url) {
-            case '/newtruck':
-                basePath = createPath('new_truck');
-                break;
             case '/':
                 basePath = createPath('start');
                 break;
-            default:
-                basePath = createPath('error');
-                res.statusCode = 404;
+            case '/newtruck':
+                basePath = createPath('new_truck');
                 break;
+            case '/get-data':
+                if (req.method === 'GET' && req.url === '/get-data') {
+                    const connection = await connectToDatabase();
+                    const sql = 'SELECT * FROM company';
+                    const [rows] = await connection.execute(sql);
+                    res.writeHead(200, {'Content-Type': 'application/json'});
+                    res.end(JSON.stringify(rows));
+                    console.log(rows)
+                } else {
+                    basePath = createPath('start');
+                }
+                break;
+                default:
+                    basePath = createPath('error');
+                    res.statusCode = 404;
+                    break;
         }
 
         fs.readFile(basePath, (err, data) => {
